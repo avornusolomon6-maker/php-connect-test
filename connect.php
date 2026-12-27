@@ -4,7 +4,7 @@
 // No passwords here: everything comes from Render environment variables.
 
 // Must match the table name in your registry database
-const REGISTRY_TABLE = 'schools';
+const REGISTRY_TABLE = 'clients';
 // The school code is also the name of that school's database
 
 function fail(int $status, string $message): void {
