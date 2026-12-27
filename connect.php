@@ -10,7 +10,7 @@ const REGISTRY_TABLE = 'clients';
 function fail(int $status, string $message): void {
     http_response_code($status);
     header('Content-Type: application/json');
-    echo json_encode(['status' => 'error', 'message' => $message]);
+    echo json_encode(['success' => false, 'status' => 'error', 'message' => $message]);
     exit;
 }
 
