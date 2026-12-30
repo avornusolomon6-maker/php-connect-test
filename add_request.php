@@ -12,10 +12,11 @@ $response = array();
 try {
     $username = $_POST['username'];
     $request_text = $_POST['request_text'];
+    $school = $_POST['school'];
 
-    $sql = "INSERT INTO request(username, request_text) VALUES(?, ?)";
+    $sql = "INSERT INTO request(username, school, request_text) VALUES(?, ?, ?)";
     $stmt = $conn->prepare($sql);
-    $stmt->execute([$username, $request_text]);
+    $stmt->execute([$username, $school, $request_text]);
 
     $response['success'] = true;
     $response['message'] = "Request sent successfully.";
