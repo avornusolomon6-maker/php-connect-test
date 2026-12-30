@@ -16,8 +16,9 @@ $examiner = trim($_POST['examiner'] ?? '');
 $session_no = trim($_POST['session_no'] ?? '');
 $program = trim($_POST['program'] ?? '');
 $module = trim($_POST['module'] ?? '');
+$scoreModule = trim($_POST['scoreModule'] ?? '');
 
-if ($std_id === '' || $std_level === '' || $care_plan_value === '' || $examiner === '' || $session_no === '' || $program === '' || $module === '') {
+if ($std_id === '' || $std_level === '' || $care_plan_value === '' || $examiner === '' || $session_no === '' || $program === '' || $module === '' || $scoreModule === '') {
     echo json_encode(["status" => "error", "message" => "All fields are required"]);
     exit;
 }
@@ -75,6 +76,10 @@ try {
             echo json_encode(["status" => "error", "message" => "$std_id has been scored already"]);
             exit;
         }
+        if (strcasecmp($row['first_module'], $scoreModule) !==0) {
+            echo json_encode(["status" => "error", "message" => "$std_id care plan must be scored from the same module as the task(s)."]);
+            exit;
+        }
 
         $currentScore = $toInt($row['std_score']);
         $add = $toInt($care_plan_value);
@@ -102,6 +107,10 @@ try {
                 echo json_encode(["status" => "error", "message" => "$std_id has been scored already"]);
                 exit;
             }
+            if (strcasecmp($row['first_module'], $scoreModule) !==0) {
+                echo json_encode(["status" => "error", "message" => "$std_id care plan must be scored from the same module as the task(s)."]);
+                exit;
+            }
             $currentScore = $toInt($row['std_score']);
             $add = $toInt($care_plan_value);
             $newScore = strval($currentScore + $add);
@@ -122,6 +131,10 @@ try {
             $currentCarePlanFlag2 = isset($row['care_plan2']) ? $row['care_plan2'] : '0';
             if ($currentCarePlanFlag2 !== '0') {
                 echo json_encode(["status" => "error", "message" => "$std_id has been scored already"]);
+                exit;
+            }
+            if (strcasecmp($row['second_module'], $scoreModule) !==0) {
+                echo json_encode(["status" => "error", "message" => "$std_id care plan must be scored from the same module as the task(s)."]);
                 exit;
             }
             $currentScore2 = $toInt($row['std_score2']);
