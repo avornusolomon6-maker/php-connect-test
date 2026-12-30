@@ -20,7 +20,13 @@ try {
     echo json_encode([
         "success" => true,
         "module" => $row['module'],
-        "edit_program"  => $row['program_change']
+        "edit_program"  => $row['program_change'],
+        "academic_year" => $row['academic_year'],
+        "semester" => $row['semester'],
+        "std_id_prefix" => $row['std_id_prefix'],
+        "std_id_minimum" => $row['std_id_minimum'],
+        "std_id_maximum" => $row['std_id_maximum'],
+        "type_std_id" => $row['type_std_id']
     ]);
 
 } catch (Exception $e) {
