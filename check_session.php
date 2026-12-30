@@ -12,7 +12,7 @@ if (empty($username) || empty($currentSession)) {
 }
 
 try {
-    $stmt = $conn->prepare("SELECT user_session FROM staffs WHERE LOWER(staff_name) = LOWER(?)");
+    $stmt = $conn->prepare("SELECT user_session, account_edit FROM staffs WHERE LOWER(staff_name) = LOWER(?)");
     $stmt->execute([$username]);
     $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -22,7 +22,12 @@ try {
     }
 
     $storedSession = $result['user_session'];
-
+    $accEdit = $result['account_edit'];
+    //
+    if ($accEdit === 'Yes') {
+        // Account edit detected
+        echo json_encode(["status" => "accEdited"]);
+    }
     if ($storedSession !== $currentSession) {
         // Different session detected
         echo json_encode(["status" => "terminated"]);
