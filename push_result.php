@@ -68,11 +68,12 @@ try {
                         echo json_encode(["status" => "error", "message" => "$std_id has already been scored"]);
                         exit;
                     }
+                    
                     $newScore = (float)$std_score;
                     $updatedScore = ((float)$result['std_score']) + $newScore;
                     $update = $conn->prepare("
-                        UPDATE $module SET std_score=?, task1=task1+1, std_facility=?, std_ward=?, std_examiner=?, date=CURRENT_DATE, time=CURRENT_TIME, score_id=?, task_title1=? WHERE std_id=?");                  
-                    $ok = $update->execute([$updatedScore, $std_facility, $std_ward, $std_examiner, $scoreId, $std_id, $taskTitle]);                    
+                        UPDATE $module SET std_score=?, task1=task1+1, std_facility=?, std_ward=?, std_examiner=?, date=CURRENT_DATE, time=CURRENT_TIME, score_id=?, task_title1=?, first_module=? WHERE std_id=?");                  
+                    $ok = $update->execute([$updatedScore, $std_facility, $std_ward, $std_examiner, $scoreId, $taskTitle, $module, $std_id]);                    
                     
                     echo json_encode($ok ? 
                         ["status" => "success", "message" => "Result saved successfully!"] :
@@ -83,8 +84,8 @@ try {
                         $newScore = (float)$std_score;
                         $updatedScore = ((float)$result['std_score']) + $newScore;
                         $update = $conn->prepare("UPDATE $module SET std_score=?, task1=task1+1, std_facility=?, std_ward=?, std_examiner=?, date=CURRENT_DATE, 
-                        time=CURRENT_TIME, score_id=?, task_title=? WHERE std_id=?");                  
-                        $ok = $update->execute([$updatedScore, $std_facility, $std_ward, $std_examiner, $scoreId, $taskTitle, $std_id]);             
+                        time=CURRENT_TIME, score_id=?, task_title=?, first_module=? WHERE std_id=?");                  
+                        $ok = $update->execute([$updatedScore, $std_facility, $std_ward, $std_examiner, $scoreId, $taskTitle, $module, $std_id]);             
                         echo json_encode($ok ? 
                             ["status" => "success", "message" => "Result saved successfully!"] :
                             ["status" => "error", "message" => "Failed to save result"]);                        
@@ -94,12 +95,16 @@ try {
                             "status" => "error",
                             "message" => "Task 2 must be scored by the same examiner who scored Task 1"]);
                             exit;
-                        }                        
+                        }   
+                        if (strcasecmp($result['first_module'], $module) !==0) {
+                            echo json_encode(["status" => "error", "message" => "$std_id is to be rated in the same module for both tasks"]);
+                            exit;
+                        }
                         $newScore = (float)$std_score;
                         $updatedScore = ((float)$result['std_score']) + $newScore;
                         $update = $conn->prepare("UPDATE $module SET std_score=?, task1=task1+1, std_facility=?, std_ward=?, std_examiner=?, date=CURRENT_DATE, 
-                        time=CURRENT_TIME, score_id=?, task_title2=? WHERE std_id=?");                  
-                        $ok = $update->execute([$updatedScore, $std_facility, $std_ward, $std_examiner, $scoreId, $taskTitle, $std_id]);             
+                        time=CURRENT_TIME, score_id=?, task_title2=?, first_module=? WHERE std_id=?");                  
+                        $ok = $update->execute([$updatedScore, $std_facility, $std_ward, $std_examiner, $scoreId, $taskTitle, $module, $std_id]);             
                         echo json_encode($ok ? 
                             ["status" => "success", "message" => "Result saved successfully!"] :
                             ["status" => "error", "message" => "Failed to save result"]);                   
@@ -120,8 +125,8 @@ try {
                         $newScore = (float)$std_score;
                         $updatedScore = ((float)$result['std_score']) + $newScore;
                         $update = $conn->prepare("UPDATE $module SET std_score=?, task1=task1+1, std_facility=?, std_ward=?, std_examiner=?, date=CURRENT_DATE, 
-                        time=CURRENT_TIME, score_id=?, task_title1=? WHERE std_id=?");                  
-                        $ok = $update->execute([$updatedScore, $std_facility, $std_ward, $std_examiner, $scoreId, $taskTitle, $std_id]);                    
+                        time=CURRENT_TIME, score_id=?, task_title1=?, first_module=? WHERE std_id=?");                  
+                        $ok = $update->execute([$updatedScore, $std_facility, $std_ward, $std_examiner, $scoreId, $taskTitle, $module, $std_id]);                    
                     
                         echo json_encode($ok ? 
                             ["status" => "success", "message" => "Result saved successfully!"] :
@@ -137,13 +142,13 @@ try {
                         $newScore = (float)$std_score;
                         $updatedScore = ((float)$result['std_score2']) + $newScore;
                         $update = $conn->prepare("UPDATE $module SET std_score2=?, task2=task2+1, std_facility2=?, std_ward2=?, std_examiner2=?, date2=CURRENT_DATE, 
-                        time2=CURRENT_TIME, score_id=?, task_title2=? WHERE std_id=?");                  
-                        $ok = $update->execute([$updatedScore, $std_facility, $std_ward, $std_examiner, $scoreId, $taskTitle, $std_id]);                   
+                        time2=CURRENT_TIME, score_id=?, task_title2=?, second_module=? WHERE std_id=?");                  
+                        $ok = $update->execute([$updatedScore, $std_facility, $std_ward, $std_examiner, $scoreId, $taskTitle, $module, $std_id]);                   
                         echo json_encode($ok ? 
                             ["status" => "success", "message" => "Result saved successfully!"] :
                             ["status" => "error", "message" => "Failed to save result"]);
                     }else {
-                        echo json_encode(["status" => "error", "message" => "$std_id has already been examine twice"]);
+                        echo json_encode(["status" => "error", "message" => "$std_id has already been examined twice"]);
                             exit;
                     }
                 } elseif ($taskNo === "2") {
@@ -152,8 +157,8 @@ try {
                         $newScore = (float)$std_score;
                         $updatedScore = ((float)$result['std_score']) + $newScore;
                         $update = $conn->prepare("UPDATE $module SET std_score=?, task1=task1+1, std_facility=?, std_ward=?, std_examiner=?, date=CURRENT_DATE, 
-                        time=CURRENT_TIME, score_id=?, task_title1=? WHERE std_id=?");                  
-                        $ok = $update->execute([$updatedScore, $std_facility, $std_ward, $std_examiner, $scoreId, $taskTitle, $std_id]);                    
+                        time=CURRENT_TIME, score_id=?, task_title1=?, first_module=? WHERE std_id=?");                  
+                        $ok = $update->execute([$updatedScore, $std_facility, $std_ward, $std_examiner, $scoreId, $taskTitle, $module, $std_id]);                    
                     
                         echo json_encode($ok ? 
                             ["status" => "success", "message" => "Result saved successfully!"] :
@@ -165,11 +170,15 @@ try {
                             "message" => "Task 2 must be scored by the same examiner who scored Task 1"]);
                             exit;
                         }
+                        if (strcasecmp($result['first_module'], $module) !==0) {
+                            echo json_encode(["status" => "error", "message" => "$std_id is to be rated in the same module for both tasks"]);
+                            exit;
+                        }
                         $newScore = (float)$std_score;
                         $updatedScore = ((float)$result['std_score']) + $newScore;
                         $update = $conn->prepare("UPDATE $module SET std_score=?, task1=task1+1, std_facility=?, std_ward=?, std_examiner=?, date=CURRENT_DATE, 
-                        time=CURRENT_TIME, score_id=?, task_title2=? WHERE std_id=?");                  
-                        $ok = $update->execute([$updatedScore, $std_facility, $std_ward, $std_examiner, $scoreId, $taskTitle, $std_id]);                    
+                        time=CURRENT_TIME, score_id=?, task_title2=?, first_module=? WHERE std_id=?");                  
+                        $ok = $update->execute([$updatedScore, $std_facility, $std_ward, $std_examiner, $scoreId, $taskTitle, $module, $std_id]);                    
                     
                         echo json_encode($ok ? 
                             ["status" => "success", "message" => "Result saved successfully!"] :
@@ -185,8 +194,8 @@ try {
                         $newScore = (float)$std_score;
                         $updatedScore = ((float)$result['std_score2']) + $newScore;
                         $update = $conn->prepare("UPDATE $module SET std_score2=?, task2=task2+1, std_facility2=?, std_ward2=?, std_examiner2=?, date2=CURRENT_DATE, 
-                        time2=CURRENT_TIME, score_id=?, task_title3=? WHERE std_id=?");                  
-                        $ok = $update->execute([$updatedScore, $std_facility, $std_ward, $std_examiner, $scoreId, $taskTitle, $std_id]);                    
+                        time2=CURRENT_TIME, score_id=?, task_title3=?, second_module=? WHERE std_id=?");                  
+                        $ok = $update->execute([$updatedScore, $std_facility, $std_ward, $std_examiner, $scoreId, $taskTitle, $module, $std_id]);                    
                     
                         echo json_encode($ok ? 
                             ["status" => "success", "message" => "Result saved successfully!"] :
@@ -198,11 +207,15 @@ try {
                             "message" => "Task 2 must be scored by the same examiner who scored Task 1"]);
                             exit;
                         }
+                        if (strcasecmp($result['second_module'], $module) !==0) {
+                            echo json_encode(["status" => "error", "message" => "$std_id is to be rated in the same module for both tasks"]);
+                            exit;
+                        }
                         $newScore = (float)$std_score;
                         $updatedScore = ((float)$result['std_score2']) + $newScore;
                         $update = $conn->prepare("UPDATE $module SET std_score2=?, task2=task2+1, std_facility2=?, std_ward2=?, std_examiner2=?, date2=CURRENT_DATE, 
-                        time2=CURRENT_TIME, score_id=?, task_title4=? WHERE std_id=?");                  
-                        $ok = $update->execute([$updatedScore, $std_facility, $std_ward, $std_examiner, $scoreId, $taskTitle, $std_id]);                    
+                        time2=CURRENT_TIME, score_id=?, task_title4=?, second_module=? WHERE std_id=?");                  
+                        $ok = $update->execute([$updatedScore, $std_facility, $std_ward, $std_examiner, $scoreId, $taskTitle, $module, $std_id]);                    
                     
                         echo json_encode($ok ? 
                             ["status" => "success", "message" => "Result saved successfully!"] :
@@ -220,9 +233,9 @@ try {
         // Step 4: Insert new result
         $taskNumber = 1;
         $insert = $conn->prepare("INSERT INTO $module 
-            (std_id, std_school, std_program, std_level, std_facility, std_ward, std_group, std_score, std_examiner, date, time, task1, score_id, task_title1)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_DATE, CURRENT_TIME, ?, ?, ?)");
-        $ok = $insert->execute([$std_id, $std_school, $std_program, $std_level, $std_facility, $std_ward, $std_group, $std_score, $std_examiner, $taskNumber, $scoreId, $taskTitle]);
+            (std_id, std_school, std_program, std_level, std_facility, std_ward, std_group, std_score, std_examiner, date, time, task1, score_id, task_title1, first_module)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_DATE, CURRENT_TIME, ?, ?, ?, ?)");
+        $ok = $insert->execute([$std_id, $std_school, $std_program, $std_level, $std_facility, $std_ward, $std_group, $std_score, $std_examiner, $taskNumber, $scoreId, $taskTitle, $module]);
 
         echo json_encode($ok ?
             ["status" => "success", "message" => "Result saved successfully!"] :
