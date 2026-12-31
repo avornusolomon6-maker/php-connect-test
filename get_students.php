@@ -1,19 +1,45 @@
 <?php
-header('Content-Type: application/json');
-require_once 'connect.php';   
+// get_students.php
+error_reporting(0);                // keep the response valid JSON
+header("Content-Type: application/json; charset=UTF-8");
+header("Access-Control-Allow-Origin: *");
+header("Access-Control-Allow-Methods: POST");
+header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
 
-$module = trim($_POST['table'] ?? '');
+include 'connect.php';             // gives $conn for the school in X-School-Code
 
-$allowedModules = ['results', 'sandwich_results']; // actual module/table names
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    echo json_encode(["success" => false, "message" => "Invalid request method"]);
+    exit;
+}
 
+$module = isset($_POST['table']) ? trim($_POST['table']) : '';
+
+// same list as fetch_results.php
+$allowedModules = ['results', 'sandwich_results'];
 if (!in_array($module, $allowedModules, true)) {
-    echo json_encode(['success' => false, 'message' => 'Unknown module']);
+    echo json_encode(["success" => false, "message" => "Invalid module"]);
     exit;
 }
 
 try {
-    $stmt = $pdo->query('SELECT std_id, std_program, std_level FROM "' . $module . '" ORDER BY CAST(NULLIF(regexp_replace(std_id, '[^0-9]', '', 'g'), '') AS BIGINT) ASC NULLS LAST, std_id ASC');
-    echo json_encode(['success' => true, 'data' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
-} catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => 'Could not load students']);
+    $sql = "SELECT DISTINCT std_id, std_program, std_level
+            FROM $module
+            WHERE std_id IS NOT NULL AND std_id <> ''
+            ORDER BY std_id";
+    $stmt = $conn->query($sql);
+
+    $rows = [];
+    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+        $rows[] = [
+            "std_id"      => $row['std_id'] ?? "",
+            "std_program" => $row['std_program'] ?? "",
+            "std_level"   => $row['std_level'] ?? ""
+        ];
+    }
+
+    echo json_encode(["success" => true, "data" => $rows]);
+
+} catch (PDOException $e) {
+    echo json_encode(["success" => false, "message" => "Server error when loading students"]);
 }
