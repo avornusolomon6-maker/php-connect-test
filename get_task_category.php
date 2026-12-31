@@ -11,7 +11,7 @@ $school_label = $_GET['school_label'];
 
 try {
     // use $conn instead of $pdo
-    $stmt = $conn->prepare("SELECT category FROM task_categories WHERE school = :school_label ORDER BY category ASC");
+    $stmt = $conn->prepare("SELECT category FROM task_categories WHERE school = :school_label AND status = 'Active' ORDER BY category ASC");
     $stmt->bindParam(':school_label', $school_label, PDO::PARAM_STR);
     $stmt->execute();
 
