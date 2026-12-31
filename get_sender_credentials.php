@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 require_once "connect.php"; // Your PDO connection
 
 try {
-    $sql = "SELECT email, email_password FROM teachingandexams";
+    $sql = "SELECT email, email_password, name, designation, phone_no FROM teachingandexams";
     $stmt = $conn->prepare($sql);
     $stmt->execute();
 
@@ -19,7 +19,10 @@ try {
         echo json_encode([
             "success" => true,
             "email" => $row['email'],
-            "email_password" => $row['email_password']
+            "email_password" => $row['email_password'],
+            "name" => $row['name'],
+            "designation" => $row['designation'],
+            "phone_no" => $row['phone_no']
         ]);
     } else {
         echo json_encode([
