@@ -41,7 +41,7 @@ try {
     }
 
     // Step 3: Get all task names for that component
-    $stmt2 = $conn->prepare("SELECT task_name FROM tasks WHERE component_task_id = ? ORDER BY task_id ASC");
+    $stmt2 = $conn->prepare("SELECT task_name FROM tasks WHERE component_task_id = ? AND status = 'Active' ORDER BY task_id ASC");
     $stmt2->execute([$componentTaskId]);
 
     echo json_encode([
