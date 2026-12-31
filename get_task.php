@@ -4,6 +4,7 @@ require 'connect.php';
 
 $title = $_GET['title'] ?? '';
 $tasktype = $_GET['tasktype'] ?? '';
+$school_label = $_GET['school_label'] ?? '';
 
 if (empty($title)) {
     echo json_encode(["success" => false, "message" => "No title provided"]);
@@ -13,30 +14,42 @@ if (empty($tasktype)) {
     echo json_encode(["success" => false, "message" => "No task type provided"]);
     exit;
 }
+if (empty($school_label)) {
+    echo json_encode(["success" => false, "message" => "No school provided"]);
+    exit;
+}
 
 try {
-    // Step 1: Get component_task_id
-    $stmt = $conn->prepare("SELECT component_task_id FROM component_tasks WHERE LOWER(title) = LOWER(?) AND LOWER(department) = LOWER(?)");
-    $stmt->execute([$title, $tasktype]);
-    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+    // Step 1: Get the category id
+    $catStmt = $conn->prepare("SELECT id FROM task_categories WHERE LOWER(category) = LOWER(?) AND LOWER(school) = LOWER(?) LIMIT 1");
+    $catStmt->execute([$tasktype, $school_label]);
+    $categoryId = $catStmt->fetchColumn();
 
-    if ($row) {
-        $componentTaskId = $row['component_task_id'];
-
-        // Step 2: Get all task names for that component
-        $stmt2 = $conn->prepare("SELECT task_name FROM tasks WHERE component_task_id = ? ORDER BY task_id ASC");
-        $stmt2->execute([$componentTaskId]);
-
-        $tasks = $stmt2->fetchAll(PDO::FETCH_COLUMN);
-
-        echo json_encode([
-            "success" => true,
-            "tasks" => $tasks
-        ]);
-    } else {
-        echo json_encode(["success" => false, "message" => "Task not found"]);
+    if ($categoryId === false) {
+        echo json_encode(["success" => false, "message" => "Task type not found"]);
+        exit;
     }
+
+    // Step 2: Get component_task_id
+    $stmt = $conn->prepare("SELECT component_task_id FROM component_tasks WHERE LOWER(title) = LOWER(?) AND id = ?");
+    $stmt->execute([$title, (int) $categoryId]);
+    $componentTaskId = $stmt->fetchColumn();
+
+    if ($componentTaskId === false) {
+        echo json_encode(["success" => false, "message" => "Task not found"]);
+        exit;
+    }
+
+    // Step 3: Get all task names for that component
+    $stmt2 = $conn->prepare("SELECT task_name FROM tasks WHERE component_task_id = ? ORDER BY task_id ASC");
+    $stmt2->execute([$componentTaskId]);
+
+    echo json_encode([
+        "success" => true,
+        "tasks" => $stmt2->fetchAll(PDO::FETCH_COLUMN)
+    ]);
 } catch (Exception $e) {
-    echo json_encode(["success" => false, "message" => "Database error: " . $e->getMessage()]);
+    error_log($e->getMessage());
+    echo json_encode(["success" => false, "message" => "Database error"]);
 }
 ?>
