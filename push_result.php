@@ -1,6 +1,8 @@
 <?php
+ini_set('display_errors', '0');
+ini_set('log_errors', '1');
 header('Content-Type: application/json');
-require 'connect.php'; // your db connection
+require 'connect.php';
 
 // Get POST data
 $std_id        = $_POST['std_id'] ?? '';
@@ -43,7 +45,7 @@ try {
     }
     
     // Step 1: Check if student already exists
-    $stmt = $conn->prepare("SELECT std_program, std_level, std_score, std_score2, std_examiner, std_examiner2, date, task1, task2 FROM $module WHERE std_id = ?");
+    $stmt = $conn->prepare("SELECT * FROM $module WHERE std_id = ?");
     $stmt->execute([$std_id]);
     $result = $stmt->fetch(PDO::FETCH_ASSOC);
 
