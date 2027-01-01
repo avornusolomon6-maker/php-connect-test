@@ -85,7 +85,7 @@ try {
                         $newScore = (float)$std_score;
                         $updatedScore = ((float)$result['std_score']) + $newScore;
                         $update = $conn->prepare("UPDATE $module SET std_score=?, task1=task1+1, std_facility=?, std_ward=?, std_examiner=?, date=CURRENT_DATE, 
-                        time=CURRENT_TIME, score_id=?, task_title=?, first_module=? WHERE std_id=?");                  
+                        time=CURRENT_TIME, score_id=?, task_title1=?, first_module=? WHERE std_id=?");                  
                         $ok = $update->execute([$updatedScore, $std_facility, $std_ward, $std_examiner, $scoreId, $taskTitle, $scoreModule, $std_id]);             
                         echo json_encode($ok ? 
                             ["status" => "success", "message" => "Result saved successfully!"] :
