@@ -26,7 +26,7 @@ if ($staffName === '' || !isset($columns[$type])) {
 $column = $columns[$type];
 
 try {
-    $stmt = $conn->prepare("UPDATE staff SET $column = 'read' WHERE LOWER(staff_name) = LOWER(:name)");
+    $stmt = $conn->prepare("UPDATE staffs SET $column = 'read' WHERE LOWER(staff_name) = LOWER(:name)");
     $stmt->bindValue(':name', $staffName, PDO::PARAM_STR);
     $stmt->execute();
 
