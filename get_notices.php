@@ -23,7 +23,7 @@ if ($staffName === '') {
 }
 
 try {
-    $stmt = $conn->prepare("SELECT notice, general_notice FROM staff WHERE LOWER(staff_name) = LOWER(:name) LIMIT 1");
+    $stmt = $conn->prepare("SELECT notice, general_notice FROM staffs WHERE LOWER(staff_name) = LOWER(:name) LIMIT 1");
     $stmt->bindValue(':name', $staffName, PDO::PARAM_STR);
     $stmt->execute();
     $staffRow = $stmt->fetch(PDO::FETCH_ASSOC);
